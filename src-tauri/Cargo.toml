@@ -1,0 +1,29 @@
+[package]
+name = "typewell"
+version = "0.1.0"
+description = "A writing coach that works in any app"
+edition = "2021"
+
+[lib]
+name = "typewell_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
+futures-util = "0.3"
+rusqlite = { version = "0.32", features = ["bundled"] }
+keyring = { version = "3", features = ["async-secret-service", "tokio", "crypto-rust"] }
+tokio = { version = "1", features = ["process", "time", "io-util"] }
+regex = "1"
+
+# No debug info in development builds: it keeps the build folder several times smaller.
+[profile.dev]
+debug = 0
+strip = "debuginfo"
