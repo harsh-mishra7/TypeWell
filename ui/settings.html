@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TypeWell settings</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <label for="key">Gemini API key</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false">
+    <p class="hint">Create a key at <code>aistudio.google.com/apikey</code>. TypeWell keeps it in your system keyring and sends your text only to Gemini.</p>
+
+    <label for="hotkey">Hotkey</label>
+    <div class="row">
+      <input id="hotkey" type="text" readonly placeholder="Click here, then press the keys">
+      <button id="clear-hotkey">Clear</button>
+    </div>
+    <p class="hint" id="hotkey-hint">Use Ctrl, Alt or Super with a letter, a number or a function key. For example Ctrl+Alt+G.</p>
+    <p class="hint" id="manual" hidden>TypeWell cannot set the hotkey by itself on this desktop. In your system keyboard settings, add a shortcut that runs: <code id="command"></code></p>
+
+    <label for="model">Gemini model</label>
+    <input id="model" type="text" spellcheck="false">
+    <p class="hint">The default, <code>gemini-flash-latest</code>, is fast. Change it only if you want a different model.</p>
+
+    <h2>Your data</h2>
+    <p id="data" class="hint"></p>
+    <button id="delete" class="danger">Delete all saved messages</button>
+  </main>
+  <footer>
+    <button id="save" class="primary">Save</button>
+    <span id="message" class="muted"></span>
+  </footer>
+  <script src="settings.js"></script>
+</body>
+</html>
