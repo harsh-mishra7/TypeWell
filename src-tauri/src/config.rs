@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
-pub const DEFAULT_MODEL: &str = "gemini-flash-latest";
+pub const DEFAULT_MODEL: &str = "gemini-flash-lite-latest";
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]
