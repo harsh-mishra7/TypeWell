@@ -22,6 +22,11 @@ fn gsettings(args: &[&str]) -> Result<String, String> {
     }
 }
 
+/// Writes `value` as a GVariant string, which is the form `gsettings set` expects.
+fn variant(value: &str) -> String {
+    format!("\"{}\"", value.replace('\\', "\\\\").replace('"', "\\\""))
+}
+
 /// True when GNOME custom shortcuts are available on this desktop.
 pub fn supported() -> bool {
     gsettings(&["get", LIST_SCHEMA, "custom-keybindings"]).is_ok()
@@ -67,8 +72,19 @@ pub fn register(binding: &str) -> Result<(), String> {
         gsettings(&["set", LIST_SCHEMA, "custom-keybindings", &list])?;
     }
     let item = format!("{ITEM_SCHEMA}:{PATH}");
-    gsettings(&["set", &item, "name", "TypeWell: improve selected text"])?;
-    gsettings(&["set", &item, "command", &trigger_command()])?;
-    gsettings(&["set", &item, "binding", binding])?;
+    gsettings(&["set", &item, "name", &variant("TypeWell: improve selected text")])?;
+    gsettings(&["set", &item, "command", &variant(&trigger_command())])?;
+    gsettings(&["set", &item, "binding", &variant(binding)])?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn quotes_values_for_gsettings() {
+        assert_eq!(variant("'/opt/type well/typewell' --trigger"), r#""'/opt/type well/typewell' --trigger""#);
+        assert_eq!(variant(r#"a"b\c"#), r#""a\"b\\c""#);
+    }
 }
