@@ -86,6 +86,35 @@ TypeWell is a native desktop application with an installer for each platform. It
 4. Stats window: errors per 100 words by category over time, structure trends, edit distance trend.
 5. Weekly digest as a desktop notification.
 
+## Current state (v0.1, Linux)
+
+Built so far:
+
+- Tray app that keeps running in the background (Improve selected text, Settings, Quit).
+- Settings window: Gemini API key (stored in the system keyring), hotkey, model, and one-click delete of all saved messages.
+- Hotkey: on GNOME, TypeWell registers a custom keyboard shortcut that runs `typewell --trigger`. GNOME 46 has no GlobalShortcuts portal, so the portal route is for later. On other desktops, bind that command by hand.
+- Popup: streamed improved version, highlighted differences, Fixes and Polish with reasons, Replace / Copy / Dismiss.
+- Replace: on X11 with `xdotool` it pastes over the selection. On Wayland it copies the text and asks the user to press Ctrl+V.
+- Local check for secrets (API keys, tokens, private keys, card numbers). Matching text is not sent or saved.
+- Each checked message is saved in SQLite with its changes, word count and edit distance, ready for the stats window.
+
+Not built yet: stats window, weekly digest, start at login, installers for Windows and macOS.
+
+## Development
+
+Needs Rust, Node with pnpm, and the Tauri system packages for Linux (`libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `libxdo-dev`, `libssl-dev`, `build-essential`) plus `wl-clipboard` (Wayland) or `xclip` (X11).
+
+```bash
+pnpm install
+pnpm dev            # run the app
+pnpm build          # build the .deb and AppImage installers
+cd src-tauri && cargo test
+```
+
+- `src-tauri/src/` holds the Rust core: `lib.rs` (app, tray, commands), `capture.rs` (selection and clipboard), `gemini.rs` (streamed rewrite), `db.rs` (storage), `hotkey.rs` (GNOME shortcut), `secrets.rs` (secret detection), `config.rs` (settings).
+- `ui/` holds the popup and settings windows as plain HTML, CSS and JavaScript, with no build step.
+- Data is stored in `~/.local/share/app.typewell.desktop/`.
+
 ## Competitive landscape
 
 | Feature | Hotkey rewriters (Writing Tools, ReWrite, Scraib, WunderType, Rephrase, Kalamy) | Grammarly | GrammarTrack | **TypeWell** |
