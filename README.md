@@ -98,7 +98,9 @@ Built so far:
 - Local check for secrets (API keys, tokens, private keys, card numbers). Matching text is not sent or saved.
 - Each checked message is saved in SQLite with its changes, word count and edit distance, ready for the stats window.
 
-Not built yet: stats window, weekly digest, start at login, installers for Windows and macOS.
+- Start at login, through an entry in `~/.config/autostart/`. It is on by default and can be turned off in settings.
+
+Not built yet: stats window, weekly digest, installers for Windows and macOS.
 
 ## Development
 

@@ -13,11 +13,13 @@ pub struct Settings {
     /// Hotkey as shown to the user, for example `Ctrl+Alt+G`.
     pub hotkey_label: String,
     pub model: String,
+    /// Start TypeWell when the user logs in.
+    pub autostart: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { hotkey: String::new(), hotkey_label: String::new(), model: DEFAULT_MODEL.into() }
+        Self { hotkey: String::new(), hotkey_label: String::new(), model: DEFAULT_MODEL.into(), autostart: true }
     }
 }
 

@@ -18,6 +18,7 @@ async function load() {
   hotkeyLabel = s.hotkey_label;
   hotkeyEl.value = hotkeyLabel;
   modelEl.value = s.model;
+  $("autostart").checked = s.autostart;
   keyEl.value = "";
   keyEl.placeholder = s.has_key ? "Saved. Leave empty to keep the current key." : "Paste your key here";
   $("manual").hidden = s.hotkey_supported;
@@ -60,7 +61,7 @@ $("clear-hotkey").addEventListener("click", () => {
 
 $("save").addEventListener("click", async () => {
   try {
-    await invoke("save_settings", { hotkey, hotkeyLabel, model: modelEl.value, apiKey: keyEl.value || null });
+    await invoke("save_settings", { hotkey, hotkeyLabel, model: modelEl.value, autostart: $("autostart").checked, apiKey: keyEl.value || null });
     await load();
     say(hotkeyLabel ? `Saved. Select text in any app and press ${hotkeyLabel}.` : "Saved.");
   } catch (e) {

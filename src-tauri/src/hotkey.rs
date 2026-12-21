@@ -32,13 +32,17 @@ pub fn supported() -> bool {
     gsettings(&["get", LIST_SCHEMA, "custom-keybindings"]).is_ok()
 }
 
-/// The command a shortcut must run to trigger TypeWell.
-pub fn trigger_command() -> String {
-    let exe = std::env::var("APPIMAGE")
+/// Path of the program to run to start TypeWell.
+pub fn exe_path() -> String {
+    std::env::var("APPIMAGE")
         .ok()
         .or_else(|| std::env::current_exe().ok().map(|p| p.to_string_lossy().into_owned()))
-        .unwrap_or_else(|| "typewell".into());
-    format!("'{}' --trigger", exe.replace('\'', r"'\''"))
+        .unwrap_or_else(|| "typewell".into())
+}
+
+/// The command a shortcut must run to trigger TypeWell.
+pub fn trigger_command() -> String {
+    format!("'{}' --trigger", exe_path().replace('\'', r"'\''"))
 }
 
 fn current_paths() -> Result<Vec<String>, String> {

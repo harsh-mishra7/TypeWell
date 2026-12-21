@@ -75,3 +75,5 @@ input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 code { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: 12px; user-select: all; overflow-wrap: anywhere; }
 .row { display: flex; gap: 8px; align-items: center; }
 .row input { flex: 1; }
+label.check { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+label.check input { width: 16px; height: 16px; margin: 0; }

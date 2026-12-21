@@ -1,3 +1,4 @@
+mod autostart;
 mod capture;
 mod config;
 mod db;
@@ -44,6 +45,7 @@ struct SettingsView {
     hotkey: String,
     hotkey_label: String,
     model: String,
+    autostart: bool,
     has_key: bool,
     hotkey_supported: bool,
     trigger_command: String,
@@ -174,6 +176,7 @@ fn get_settings(state: State<'_, AppState>) -> SettingsView {
         hotkey: s.hotkey,
         hotkey_label: s.hotkey_label,
         model: s.model,
+        autostart: s.autostart,
         has_key: state.api_key.lock().unwrap().is_some(),
         hotkey_supported: hotkey::supported(),
         trigger_command: hotkey::trigger_command(),
@@ -182,7 +185,7 @@ fn get_settings(state: State<'_, AppState>) -> SettingsView {
 }
 
 #[tauri::command]
-fn save_settings(state: State<'_, AppState>, hotkey: String, hotkey_label: String, model: String, api_key: Option<String>) -> Result<(), String> {
+fn save_settings(state: State<'_, AppState>, hotkey: String, hotkey_label: String, model: String, autostart: bool, api_key: Option<String>) -> Result<(), String> {
     let model = model.trim().to_string();
     if model.is_empty() {
         return Err("Enter a model name.".into());
@@ -203,7 +206,8 @@ fn save_settings(state: State<'_, AppState>, hotkey: String, hotkey_label: Strin
     } else if changed_hotkey && !hotkey.is_empty() {
         return Err("TypeWell can set the hotkey by itself only on GNOME. On this desktop, add the shortcut in your system settings with the command shown below.".into());
     }
-    let new = config::Settings { hotkey, hotkey_label, model };
+    autostart::sync(autostart)?;
+    let new = config::Settings { hotkey, hotkey_label, model, autostart };
     config::save(&state.settings_path, &new)?;
     *state.settings.lock().unwrap() = new;
     Ok(())
@@ -234,6 +238,9 @@ pub fn run() {
             let has_key = api_key.is_some();
             let settings = config::load(&settings_path);
             let has_hotkey = !settings.hotkey.is_empty();
+            if let Err(e) = autostart::sync(settings.autostart) {
+                eprintln!("typewell: {e}");
+            }
             app.manage(AppState {
                 db: Mutex::new(db::open(&dir.join("typewell.db"))?),
                 settings: Mutex::new(settings),
