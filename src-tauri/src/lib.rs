@@ -46,6 +46,7 @@ struct SettingsView {
     hotkey_label: String,
     model: String,
     autostart: bool,
+    theme: String,
     has_key: bool,
     hotkey_supported: bool,
     trigger_command: String,
@@ -177,6 +178,7 @@ fn get_settings(state: State<'_, AppState>) -> SettingsView {
         hotkey_label: s.hotkey_label,
         model: s.model,
         autostart: s.autostart,
+        theme: s.theme,
         has_key: state.api_key.lock().unwrap().is_some(),
         hotkey_supported: hotkey::supported(),
         trigger_command: hotkey::trigger_command(),
@@ -185,7 +187,20 @@ fn get_settings(state: State<'_, AppState>) -> SettingsView {
 }
 
 #[tauri::command]
-fn save_settings(state: State<'_, AppState>, hotkey: String, hotkey_label: String, model: String, autostart: bool, api_key: Option<String>) -> Result<(), String> {
+#[allow(clippy::too_many_arguments)]
+fn save_settings(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    hotkey: String,
+    hotkey_label: String,
+    model: String,
+    autostart: bool,
+    theme: String,
+    api_key: Option<String>,
+) -> Result<(), String> {
+    if !config::THEMES.contains(&theme.as_str()) {
+        return Err("Unknown theme.".into());
+    }
     let model = model.trim().to_string();
     if model.is_empty() {
         return Err("Enter a model name.".into());
@@ -207,10 +222,17 @@ fn save_settings(state: State<'_, AppState>, hotkey: String, hotkey_label: Strin
         return Err("TypeWell can set the hotkey by itself only on GNOME. On this desktop, add the shortcut in your system settings with the command shown below.".into());
     }
     autostart::sync(autostart)?;
-    let new = config::Settings { hotkey, hotkey_label, model, autostart };
+    let new = config::Settings { hotkey, hotkey_label, model, autostart, theme: theme.clone() };
     config::save(&state.settings_path, &new)?;
     *state.settings.lock().unwrap() = new;
+    let _ = app.emit("theme", theme);
     Ok(())
+}
+
+#[tauri::command]
+fn get_theme(state: State<'_, AppState>) -> String {
+    let theme = state.settings.lock().unwrap().theme.clone();
+    if config::THEMES.contains(&theme.as_str()) { theme } else { config::THEMES[0].into() }
 }
 
 #[tauri::command]
@@ -296,6 +318,7 @@ pub fn run() {
             open_settings,
             get_settings,
             save_settings,
+            get_theme,
             delete_all_data
         ])
         .run(tauri::generate_context!())

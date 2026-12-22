@@ -13,8 +13,9 @@
         "label": "popup",
         "title": "TypeWell",
         "url": "popup.html",
-        "width": 580,
-        "height": 460,
+        "width": 600,
+        "height": 440,
+        "decorations": false,
         "minWidth": 420,
         "minHeight": 300,
         "visible": false,
@@ -26,8 +27,8 @@
         "label": "settings",
         "title": "TypeWell settings",
         "url": "settings.html",
-        "width": 520,
-        "height": 560,
+        "width": 560,
+        "height": 720,
         "visible": false,
         "center": true
       }

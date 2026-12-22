@@ -24,6 +24,7 @@ function reset() {
   }
   replaceBtn.disabled = copyBtn.disabled = true;
   toastEl.hidden = true;
+  $("count").textContent = "";
 }
 
 // Word-level diff (longest common subsequence). Returns [{ op: "same" | "del" | "ins", text }].
@@ -63,6 +64,9 @@ function showDiff(original, improved) {
 }
 
 function showChanges(changes) {
+  const fixes = changes.filter((c) => c.type === "fix").length, polish = changes.length - fixes;
+  const plural = (n) => `${n} ${n === 1 ? "fix" : "fixes"}`;
+  $("count").textContent = [fixes && plural(fixes), polish && `${polish} polish`].filter(Boolean).join(" · ");
   for (const [id, kind] of [["fixes", "fix"], ["polish", "polish"]]) {
     const list = $(id).querySelector("ul");
     for (const c of changes.filter((c) => c.type === kind)) {

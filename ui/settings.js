@@ -6,6 +6,14 @@ const keyEl = $("key"), hotkeyEl = $("hotkey"), modelEl = $("model"), messageEl 
 
 let hotkey = "";       // GNOME format, for example <Control><Alt>g
 let hotkeyLabel = "";  // shown to the user, for example Ctrl+Alt+G
+let theme = "snow";
+
+function pickTheme(name) {
+  theme = name;
+  applyTheme(name); // preview in this window; other windows change on Save
+  for (const b of document.querySelectorAll("[data-theme-name]")) b.setAttribute("aria-pressed", b.dataset.themeName === name);
+}
+for (const b of document.querySelectorAll("[data-theme-name]")) b.addEventListener("click", () => pickTheme(b.dataset.themeName));
 
 function say(text, isError = false) {
   messageEl.textContent = text;
@@ -19,6 +27,7 @@ async function load() {
   hotkeyEl.value = hotkeyLabel;
   modelEl.value = s.model;
   $("autostart").checked = s.autostart;
+  pickTheme(s.theme);
   keyEl.value = "";
   keyEl.placeholder = s.has_key ? "Saved. Leave empty to keep the current key." : "Paste your key here";
   $("manual").hidden = s.hotkey_supported;
@@ -61,7 +70,7 @@ $("clear-hotkey").addEventListener("click", () => {
 
 $("save").addEventListener("click", async () => {
   try {
-    await invoke("save_settings", { hotkey, hotkeyLabel, model: modelEl.value, autostart: $("autostart").checked, apiKey: keyEl.value || null });
+    await invoke("save_settings", { hotkey, hotkeyLabel, model: modelEl.value, autostart: $("autostart").checked, theme, apiKey: keyEl.value || null });
     await load();
     say(hotkeyLabel ? `Saved. Select text in any app and press ${hotkeyLabel}.` : "Saved.");
   } catch (e) {

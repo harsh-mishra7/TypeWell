@@ -4,26 +4,33 @@
   <meta charset="utf-8">
   <title>TypeWell</title>
   <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
 </head>
-<body>
+<body class="popup">
+  <header data-tauri-drag-region>
+    <span class="dot"></span>
+    <span class="brand">TypeWell</span>
+    <span class="spacer"></span>
+    <span id="count"></span>
+  </header>
   <main>
     <p id="status" class="muted">Select a message in any app, then press your hotkey.</p>
     <div id="result" hidden></div>
     <section id="fixes" hidden>
-      <h2 class="fix">Fixes</h2>
+      <h2>Fixes</h2>
       <ul class="changes"></ul>
     </section>
     <section id="polish" hidden>
-      <h2 class="polish">Polish</h2>
+      <h2>Polish</h2>
       <ul class="changes"></ul>
     </section>
   </main>
   <footer>
     <button id="replace" class="primary" disabled>Replace<kbd>Enter</kbd></button>
     <button id="copy" disabled>Copy</button>
-    <button id="dismiss">Dismiss<kbd>Esc</kbd></button>
     <span class="spacer"></span>
-    <button id="settings" class="link">Settings</button>
+    <button id="settings" class="quiet">Settings</button>
+    <button id="dismiss" class="quiet">Dismiss<kbd>Esc</kbd></button>
   </footer>
   <div id="toast" hidden></div>
   <script src="popup.js"></script>

@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "Permissions for the TypeWell windows",
   "windows": ["popup", "settings"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "core:window:allow-start-dragging"]
 }

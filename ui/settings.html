@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <title>TypeWell settings</title>
   <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
 </head>
-<body>
+<body class="settings">
   <main>
     <label for="key">Gemini API key</label>
     <input id="key" type="password" autocomplete="off" spellcheck="false">
@@ -22,6 +23,16 @@
     <label for="model">Gemini model</label>
     <input id="model" type="text" spellcheck="false">
     <p class="hint">The default, <code>gemini-flash-lite-latest</code>, is fast. Change it only if you want a different model.</p>
+
+    <label id="theme-label">Theme</label>
+    <div class="themes" role="group" aria-labelledby="theme-label">
+      <button type="button" data-theme-name="snow"><span class="swatch" style="background:#ffffff;color:#111111;font-family:Inter"><span style="background:#f0f0f0;font-weight:600">Aa</span></span>Snow</button>
+      <button type="button" data-theme-name="paper"><span class="swatch" style="background:#fbf8f1;color:#b3261e;font-family:Newsreader;font-style:italic"><span>Aa</span></span>Paper</button>
+      <button type="button" data-theme-name="bold"><span class="swatch" style="background:#ffffff;color:#111111;font-family:'Space Grotesk';border:2px solid #111111"><span style="background:#ffd400">Aa</span></span>Bold</button>
+      <button type="button" data-theme-name="solarized"><span class="swatch" style="background:#fdf6e3;color:#4d5f00;font-family:Inter"><span style="background:#eee8d5;font-weight:600">Aa</span></span>Solarized</button>
+      <button type="button" data-theme-name="newspaper"><span class="swatch" style="background:#fbfbf8;color:#8f1a14;font-family:Newsreader"><span style="background:#f1f1ea;font-weight:600">Aa</span></span>Newspaper</button>
+    </div>
+    <p class="hint">The theme changes the popup and this window. It is saved when you click Save.</p>
 
     <label class="check"><input id="autostart" type="checkbox"> Start TypeWell when I log in</label>
     <p class="hint">TypeWell starts in the background and waits in the top bar for your hotkey.</p>

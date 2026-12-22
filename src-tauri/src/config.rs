@@ -3,6 +3,8 @@
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
+/// The themes the windows can show. The first one is the default.
+pub const THEMES: [&str; 5] = ["snow", "paper", "bold", "solarized", "newspaper"];
 pub const DEFAULT_MODEL: &str = "gemini-flash-lite-latest";
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -15,11 +17,13 @@ pub struct Settings {
     pub model: String,
     /// Start TypeWell when the user logs in.
     pub autostart: bool,
+    /// Name of the colour theme. See `THEMES`.
+    pub theme: String,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { hotkey: String::new(), hotkey_label: String::new(), model: DEFAULT_MODEL.into(), autostart: true }
+        Self { hotkey: String::new(), hotkey_label: String::new(), model: DEFAULT_MODEL.into(), autostart: true, theme: THEMES[0].into() }
     }
 }
 
