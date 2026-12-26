@@ -103,12 +103,12 @@ fn take_pending(state: State<'_, AppState>) -> Option<Capture> {
     state.pending.lock().unwrap().take()
 }
 
-#[tauri::command]
-async fn improve(state: State<'_, AppState>, text: String, on_text: Channel<String>) -> Result<Done, String> {
+/// Checks that the text may be sent to Gemini. Returns the API key and the model to use.
+fn ready_to_send(state: &AppState, text: &str) -> Result<(String, String), String> {
     if text.chars().count() > MAX_CHARS {
         return Err(format!("This text is too long. TypeWell checks messages of up to {MAX_CHARS} characters."));
     }
-    if let Some(kind) = secrets::find(&text) {
+    if let Some(kind) = secrets::find(text) {
         return Err(format!("This text looks like it contains {kind}. TypeWell did not send or save it."));
     }
     let key = state
@@ -121,6 +121,12 @@ async fn improve(state: State<'_, AppState>, text: String, on_text: Channel<Stri
         return Err("This text contains your Gemini API key. TypeWell did not send or save it.".into());
     }
     let model = state.settings.lock().unwrap().model.clone();
+    Ok((key, model))
+}
+
+#[tauri::command]
+async fn improve(state: State<'_, AppState>, text: String, on_text: Channel<String>) -> Result<Done, String> {
+    let (key, model) = ready_to_send(&state, &text)?;
 
     let raw = gemini::stream_improve(&key, &model, Some("minimal"), &text, |full| {
         let _ = on_text.send(gemini::visible_part(full).to_string());
@@ -131,6 +137,26 @@ async fn improve(state: State<'_, AppState>, text: String, on_text: Channel<Stri
     let id = db::insert_entry(&mut state.db.lock().unwrap(), &text, &improved, &changes)
         .map_err(|e| format!("Could not save the message: {e}"))?;
     Ok(Done { id, improved, changes })
+}
+
+/// Other ways to write the same message. They are shown only and not saved.
+#[tauri::command]
+async fn variants(state: State<'_, AppState>, text: String) -> Result<Vec<gemini::Variant>, String> {
+    let (key, model) = ready_to_send(&state, &text)?;
+    gemini::variants(&key, &model, Some("minimal"), &text).await
+}
+
+/// More variants in the style of one of the variants already shown.
+#[tauri::command]
+async fn more_variants(state: State<'_, AppState>, text: String, style: String, existing: Vec<String>) -> Result<Vec<gemini::Variant>, String> {
+    let (key, model) = ready_to_send(&state, &text)?;
+    // The style name comes from an earlier answer of the model. Keep it a short plain label.
+    let style: String = style.chars().filter(|c| c.is_alphanumeric() || " -".contains(*c)).take(40).collect();
+    let style = style.trim();
+    if style.is_empty() || existing.len() > 30 {
+        return Err("Could not get more variants of this type. Press \"More variants\" to start again.".into());
+    }
+    gemini::more_variants(&key, &model, Some("minimal"), &text, style, &existing).await
 }
 
 /// Records what the user did with a result. For "replace" and "copy" the text goes to the
@@ -313,6 +339,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             take_pending,
             improve,
+            variants,
+            more_variants,
             finish,
             hide_popup,
             open_settings,
@@ -354,6 +382,31 @@ mod live_tests {
         }
         assert!(!improved.is_empty() && improved != text);
         assert!(!changes.is_empty());
+    }
+
+    /// Run with: cargo test live_gemini_variants -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn live_gemini_variants() {
+        let key = load_api_key().unwrap().expect("no API key in the keyring");
+        let model = std::env::var("TYPEWELL_MODEL").unwrap_or_else(|_| config::DEFAULT_MODEL.into());
+        let text = "i has went to office yesterday and me and my manager discuss about the project, it were going good";
+        let started = std::time::Instant::now();
+        let list = tauri::async_runtime::block_on(gemini::variants(&key, &model, Some("minimal"), text)).unwrap();
+        println!("{model}: {} variants after {:?}", list.len(), started.elapsed());
+        for v in &list {
+            println!("  [{}] {}", v.label, v.text);
+        }
+        assert!(list.len() >= 2);
+
+        let style = list[1].label.clone();
+        let existing = vec![list[1].text.clone()];
+        let more = tauri::async_runtime::block_on(gemini::more_variants(&key, &model, Some("minimal"), text, &style, &existing)).unwrap();
+        println!("more of \"{style}\" after {:?}", started.elapsed());
+        for v in &more {
+            println!("  [{}] {}", v.label, v.text);
+        }
+        assert!(!more.is_empty() && more.iter().all(|v| v.label == style && v.text != existing[0]));
     }
 
     /// Lists the Gemini models this key can use for text generation.

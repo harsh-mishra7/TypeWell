@@ -13,7 +13,7 @@
         "label": "popup",
         "title": "TypeWell",
         "url": "popup.html",
-        "width": 600,
+        "width": 660,
         "height": 440,
         "decorations": false,
         "minWidth": 420,

@@ -94,6 +94,7 @@ Built so far:
 - Settings window: Gemini API key (stored in the system keyring), hotkey, model, and one-click delete of all saved messages.
 - Hotkey: on GNOME, TypeWell registers a custom keyboard shortcut that runs `typewell --trigger`. GNOME 46 has no GlobalShortcuts portal, so the portal route is for later. On other desktops, bind that command by hand.
 - Popup: streamed improved version, highlighted differences, Fixes and Polish with reasons, Replace / Copy / Dismiss.
+- More variants: a button in the popup asks for three other ways to write the message (shorter, more formal, friendlier). Each type has its own button for more variants of that type. Click one and Replace or Copy use it.
 - Replace: on X11 with `xdotool` it pastes over the selection. On Wayland it copies the text and asks the user to press Ctrl+V.
 - Local check for secrets (API keys, tokens, private keys, card numbers). Matching text is not sent or saved.
 - Each checked message is saved in SQLite with its changes, word count and edit distance, ready for the stats window.

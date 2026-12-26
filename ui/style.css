@@ -105,6 +105,20 @@ header #count { font-size: 12px; font-weight: 500; color: var(--muted); }
 .changes .from, .changes .to { font-weight: 700; color: var(--text); }
 .changes .tag { float: right; font-size: 11px; margin-left: 10px; }
 .changes .reason { display: block; }
+#result.option { cursor: pointer; margin: -8px -12px; padding: 7px 11px; border: var(--line) solid transparent; border-radius: var(--radius); }
+#result.option.chosen, .variant.chosen { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); }
+#variants-status { margin: 0 0 8px; font-size: 13px; }
+#variants-list { display: flex; flex-direction: column; gap: 10px; }
+.group .cards { display: flex; flex-direction: column; gap: 8px; }
+button.more-type { height: 30px; padding: 0 2px; margin-top: 2px; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.group .error { font-size: 13px; margin-left: 10px; }
+button.variant {
+  height: auto; width: 100%; padding: 10px 14px; text-align: left; display: block;
+  text-transform: none; letter-spacing: 0; font-weight: 400; user-select: text;
+}
+.variant .label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 2px; }
+.variant .text { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-text); font-size: calc(var(--text-size) - 2px); line-height: 1.5; }
+footer button { white-space: nowrap; }
 #toast {
   position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); white-space: nowrap;
   background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: var(--radius); font-weight: 600;

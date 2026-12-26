@@ -3,10 +3,11 @@ const { listen } = window.__TAURI__.event;
 
 const $ = (id) => document.getElementById(id);
 const statusEl = $("status"), resultEl = $("result"), toastEl = $("toast");
-const replaceBtn = $("replace"), copyBtn = $("copy");
+const replaceBtn = $("replace"), copyBtn = $("copy"), moreBtn = $("more");
+const variantsEl = $("variants"), variantsStatus = $("variants-status"), variantsList = $("variants-list");
 
 let run = 0;          // increases with every capture, so late answers from an old one are ignored
-let current = null;   // { id, improved } once a result is ready
+let current = null;   // { id, original, improved, chosen } once a result is ready. "chosen" is what Replace and Copy use.
 
 function setStatus(text, isError = false) {
   statusEl.textContent = text;
@@ -22,7 +23,10 @@ function reset() {
     $(id).hidden = true;
     $(id).querySelector("ul").textContent = "";
   }
-  replaceBtn.disabled = copyBtn.disabled = true;
+  variantsEl.hidden = true;
+  variantsList.textContent = "";
+  resultEl.classList.remove("option", "chosen");
+  replaceBtn.disabled = copyBtn.disabled = moreBtn.disabled = true;
   toastEl.hidden = true;
   $("count").textContent = "";
 }
@@ -104,7 +108,7 @@ async function start() {
   try {
     const done = await invoke("improve", { text: original, onText });
     if (mine !== run) return;
-    current = { id: done.id, improved: done.improved };
+    current = { id: done.id, original, improved: done.improved, chosen: done.improved };
     resultEl.hidden = false;
     if (done.improved.trim() === original.trim()) {
       resultEl.textContent = done.improved;
@@ -114,13 +118,100 @@ async function start() {
       setStatus("");
     }
     showChanges(done.changes);
-    replaceBtn.disabled = copyBtn.disabled = false;
+    replaceBtn.disabled = copyBtn.disabled = moreBtn.disabled = false;
     replaceBtn.focus();
   } catch (e) {
     if (mine !== run) return;
     resultEl.hidden = true;
     setStatus(String(e), true);
   }
+}
+
+// Marks which text Replace and Copy will use: the improved version or one of the variants.
+function choose(text, el) {
+  if (!current) return;
+  current.chosen = text;
+  resultEl.classList.toggle("chosen", el === resultEl);
+  for (const b of variantsList.querySelectorAll(".variant")) {
+    b.classList.toggle("chosen", b === el);
+    b.setAttribute("aria-pressed", b === el);
+  }
+}
+
+function variantCard(v) {
+  const b = document.createElement("button");
+  b.className = "variant";
+  b.setAttribute("aria-pressed", "false");
+  const label = document.createElement("span"), text = document.createElement("span");
+  label.className = "label";
+  label.textContent = v.label;
+  text.className = "text";
+  text.textContent = v.text;
+  b.append(label, text);
+  b.addEventListener("click", () => choose(v.text, b));
+  return b;
+}
+
+// One type of variant (for example "Formal"): its cards, then a button that adds more of that type.
+function variantGroup(first) {
+  const group = document.createElement("div"), cards = document.createElement("div");
+  const more = document.createElement("button"), note = document.createElement("span");
+  group.className = "group";
+  cards.className = "cards";
+  more.className = "quiet more-type";
+  more.textContent = `More ${first.label.toLowerCase()} variants`;
+  note.className = "error";
+  const texts = [first.text];
+  cards.append(variantCard(first));
+  more.addEventListener("click", async () => {
+    if (!current) return;
+    const mine = run;
+    more.disabled = true;
+    more.textContent = "Writing…";
+    note.textContent = "";
+    try {
+      const list = await invoke("more_variants", { text: current.original, style: first.label, existing: texts });
+      if (mine !== run) return;
+      for (const v of list) {
+        texts.push(v.text);
+        cards.append(variantCard(v));
+      }
+      cards.lastChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    } catch (e) {
+      if (mine !== run) return;
+      note.textContent = String(e);
+    }
+    more.textContent = `More ${first.label.toLowerCase()} variants`;
+    more.disabled = false;
+  });
+  group.append(cards, more, note);
+  return group;
+}
+
+async function moreVariants() {
+  if (!current) return;
+  const mine = run;
+  moreBtn.disabled = true;
+  variantsEl.hidden = false;
+  variantsStatus.className = "muted";
+  variantsStatus.textContent = "Writing variants…";
+  variantsStatus.hidden = false;
+  variantsStatus.scrollIntoView({ block: "nearest" });
+  try {
+    const list = await invoke("variants", { text: current ? current.original : "" });
+    if (mine !== run) return;
+    choose(current.improved, resultEl);
+    variantsList.textContent = "";
+    for (const v of list) variantsList.append(variantGroup(v));
+    variantsStatus.textContent = "Click a variant to use it, or click the improved version above to go back to it.";
+    resultEl.classList.add("option");
+    variantsEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  } catch (e) {
+    if (mine !== run) return;
+    variantsStatus.textContent = String(e);
+    variantsStatus.className = "error";
+  }
+  if (mine === run) moreBtn.disabled = false;
 }
 
 async function finish(action) {
@@ -131,7 +222,7 @@ async function finish(action) {
     const pasted = await invoke("finish", {
       id: result ? result.id : null,
       action,
-      text: action === "dismiss" ? null : result.improved,
+      text: action === "dismiss" ? null : result.chosen,
     });
     if (action !== "dismiss" && !pasted) {
       toastEl.textContent = action === "replace" ? "Copied. Press Ctrl+V to replace your text." : "Copied.";
@@ -149,6 +240,8 @@ async function finish(action) {
 
 replaceBtn.addEventListener("click", () => finish("replace"));
 copyBtn.addEventListener("click", () => finish("copy"));
+moreBtn.addEventListener("click", moreVariants);
+resultEl.addEventListener("click", () => { if (current && resultEl.classList.contains("option")) choose(current.improved, resultEl); });
 $("dismiss").addEventListener("click", () => finish("dismiss"));
 $("settings").addEventListener("click", () => invoke("open_settings"));
 document.addEventListener("keydown", (e) => {
